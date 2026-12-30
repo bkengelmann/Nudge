@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stoke">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#15120f">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Stoke</title>
+<style>
+:root{
+  --coal:#15120f; --ash:#211c18; --ash2:#2b241e; --line:#3a312a;
+  --bone:#f1e7d8; --smoke:#a99b8a; --dim:#7d7064;
+  --ember:#ff6b2c; --amber:#f2a33a; --cool:#a99b8a; --cold:#7f98a8;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--coal);color:var(--bone);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+html,body,button,a,input,textarea,select,label,div{touch-action:manipulation}
+body{min-height:100vh;padding:calc(var(--safe-t) + 10px) 16px calc(var(--safe-b) + 90px)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:16px/1.4 inherit;font-family:inherit;color:var(--bone);background:var(--ash2);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;outline:none}
+input:focus,textarea:focus{border-color:var(--ember)}
+textarea{resize:vertical;min-height:120px}
+.hd{display:flex;align-items:center;gap:10px;margin:4px 0 18px}
+.brand{font-family:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",sans-serif;font-weight:800;font-size:30px;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.brand i{font-style:normal;color:var(--ember)}
+.hd .grow{flex:1}
+.date{color:var(--smoke);font-size:14px}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--smoke)}
+.iconbtn:active{background:var(--ash2)}
+.iconbtn svg{width:22px;height:22px}
+.label{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--smoke);margin:22px 2px 10px;display:flex;align-items:center;gap:8px}
+.label .grow{flex:1}
+.picks{background:var(--ash);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.pick{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px 14px;border-top:1px solid var(--line)}
+.pick:first-child{border-top:0}
+.pick:active{background:var(--ash2)}
+.coal{flex:none;width:12px;height:12px;border-radius:3px;margin-top:6px;transform:rotate(45deg)}
+.pick .t{font-size:17px;font-weight:600;line-height:1.3}
+.pick .m{font-size:14px;color:var(--smoke);margin-top:3px}
+.h-hot{background:var(--ember)} .h-warm{background:var(--amber)} .h-cool{background:var(--cool)} .h-cold{background:var(--cold)}
+.c-hot{color:var(--ember)} .c-warm{color:var(--amber)} .c-cool{color:var(--smoke)} .c-cold{color:var(--cold)}
+.shuffle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:10px;border-radius:12px;border:1px solid var(--line);color:var(--bone);font-weight:600}
+.shuffle:active{background:var(--ash2)}
+.shuffle svg{width:18px;height:18px}
+.empty{background:var(--ash);border:1px dashed var(--line);border-radius:16px;padding:22px 18px;color:var(--smoke);text-align:center}
+.empty b{display:block;color:var(--bone);font-size:17px;margin-bottom:4px}
+.proj{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line)}
+.proj:active{background:var(--ash)}
+.bar{flex:none;width:5px;align-self:stretch;border-radius:3px;min-height:40px}
+.proj .n{font-size:17px;font-weight:600}
+.proj .m{font-size:14px;color:var(--smoke)}
+.proj .grow{flex:1;min-width:0}
+.proj .chev{color:var(--dim)}
+.kind{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--smoke);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:12px;background:var(--ember);color:#1a0c04;font-weight:700;font-size:17px}
+.primary:active{filter:brightness(.9)}
+.primary[disabled]{opacity:.4}
+.ghost{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:12px;border:1px solid var(--line);font-weight:600}
+.ghost:active{background:var(--ash2)}
+.danger{color:#ff8a7a}
+.add{margin-top:18px}
+/* project view */
+.back{display:flex;align-items:center;gap:2px;height:44px;color:var(--smoke);font-weight:600;margin-left:-6px;padding:0 6px}
+.ptitle{font-size:26px;font-weight:800;line-height:1.2;margin:6px 0 4px;word-break:break-word}
+.pmeta{color:var(--smoke);font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.steps{margin-top:16px;background:var(--ash);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.step{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 6px;border-top:1px solid var(--line);min-height:56px}
+.step:first-child{border-top:0}
+.check{flex:none;width:44px;height:44px;display:grid;place-items:center}
+.check span{width:24px;height:24px;border-radius:7px;border:2px solid var(--smoke);display:grid;place-items:center}
+.step.done .check span{background:var(--ember);border-color:var(--ember)}
+.check svg{width:16px;height:16px;color:#1a0c04}
+.step .tx{flex:1;min-width:0;padding:8px 0;word-break:break-word}
+.step .tx small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.step.done .tx{color:var(--dim);text-decoration:line-through}
+.step .more{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--dim)}
+.addrow{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.addrow input{flex:1}
+.addrow button{flex:none;width:64px;border-radius:10px;background:var(--ash2);border:1px solid var(--line);font-weight:700;color:var(--ember)}
+.toggle{color:var(--smoke);font-weight:600;padding:12px 4px;display:flex;gap:6px;align-items:center}
+.next{color:var(--ember);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:2px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}
+.scrim.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--ash);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:10px 16px calc(var(--safe-b) + 18px);transform:translateY(105%);transition:transform .22s ease;max-height:88vh;overflow:auto}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:19px;margin:4px 0 6px}
+.sheet p{color:var(--smoke);margin:0 0 14px;font-size:15px}
+.sheet .stack{display:flex;flex-direction:column;gap:10px}
+.quote{background:var(--ash2);border-left:3px solid var(--ember);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);color:var(--smoke);font-weight:600}
+.chip.on{border-color:var(--ember);color:var(--bone);background:#3a2016}
+.field{display:block;color:var(--smoke);font-size:14px;margin:12px 2px 6px}
+.numbered{margin:8px 0 0;padding-left:22px;color:var(--bone)}
+.numbered li{margin:4px 0}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 18px);z-index:30;background:var(--bone);color:var(--coal);border-radius:14px;padding:0 6px 0 16px;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:600;transform:translateY(150%);transition:transform .2s ease}
+.toast.on{transform:none}
+.toast span{flex:1}
+.toast button{height:44px;padding:0 14px;color:#b2400e;font-weight:800}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+"use strict";
+const KEY = "stoke.v1";
+const DAY = 86400000;
+const KINDS = ["Code", "Electronics", "Woodwork", "3D print", "Other"];
+const ic = {
+  dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3c4 0 6 10 10 10h5"/><path d="M3 17h3c1.6 0 2.8-1.6 3.9-3.5"/><path d="M14 9.5C15 8 16 7 18 7h3"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+};
+
+// ---------- data ----------
+let S = load();
+function blank() { return { v: 1, projects: [], shuffle: 0, shuffleDay: "" }; }
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.projects)) return d; } catch (e) {}
+  return blank();
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function proj(id) { return S.projects.find(p => p.id === id); }
+function touch(p) { p.touched = Date.now(); }
+function openSteps(p) { return p.steps.filter(s => !s.done); }
+function dayKey(t) { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function daysSince(t) {
+  const a = new Date(t); a.setHours(0, 0, 0, 0);
+  const b = new Date(); b.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((b - a) / DAY));
+}
+function heat(days) { return days <= 2 ? "hot" : days <= 7 ? "warm" : days <= 20 ? "cool" : "cold"; }
+function ago(days) {
+  if (days === 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 14) return days + " days ago";
+  if (days < 60) return Math.round(days / 7) + " weeks ago";
+  return Math.round(days / 30) + " months ago";
+}
+function coldWord(days) {
+  if (days <= 2) return "touched " + ago(days);
+  return "cold " + (days < 14 ? days + " days" : days < 60 ? Math.round(days / 7) + " weeks" : Math.round(days / 30) + " months");
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+// ---------- picks: a few steps, colder projects weigh more ----------
+function weight(days) { return 1 + Math.min(days, 60) / 7; }
+function rng(seedStr) {
+  let h = 1779033703 ^ seedStr.length;
+  for (let i = 0; i < seedStr.length; i++) { h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  let a = h >>> 0;
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function picks(n) {
+  const today = dayKey(Date.now());
+  if (S.shuffleDay !== today) { S.shuffleDay = today; S.shuffle = 0; }
+  const r = rng(today + ":" + S.shuffle);
+  const live = S.projects.filter(p => !p.archived && openSteps(p).length);
+  const order = live.map(p => ({ p, k: Math.pow(r(), 1 / weight(daysSince(p.touched))) })).sort((a, b) => b.k - a.k).map(x => x.p);
+  const out = [];
+  for (let depth = 0; out.length < n && depth < 3; depth++) {
+    for (const p of order) {
+      const s = openSteps(p)[depth];
+      if (s && out.length < n) out.push({ p, s });
+    }
+  }
+  return out;
+}
+
+// ---------- views ----------
+const app = document.getElementById("app");
+let view = { name: "home" };
+let showDone = {};
+
+function render() {
+  if (view.name === "project" && proj(view.id)) renderProject(proj(view.id));
+  else { view = { name: "home" }; renderHome(); }
+}
+
+function renderHome() {
+  const now = new Date();
+  const list = picks(3);
+  const live = S.projects.filter(p => !p.archived);
+  const archived = S.projects.filter(p => p.archived);
+  const sorted = live.slice().sort((a, b) => (openSteps(b).length > 0) - (openSteps(a).length > 0) || a.touched - b.touched);
+  let h = `<div class="hd"><div class="brand">St<i>o</i>ke</div><div class="grow"></div>
+    <div class="date">${now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</div>
+    <button class="iconbtn" id="menu" aria-label="More">${ic.dots}</button></div>`;
+  h += `<div class="label">Pick one</div>`;
+  if (!live.length) {
+    h += `<div class="empty"><b>No projects yet</b>Add a project and the steps you want to get to.</div>`;
+  } else if (!list.length) {
+    h += `<div class="empty"><b>Every step is done</b>Open a project and add its next step.</div>`;
+  } else {
+    h += `<div class="picks">` + list.map(({ p, s }, i) => {
+      const d = daysSince(p.touched);
+      return `<button class="pick" data-pick="${p.id}|${s.id}"><span class="coal h-${heat(d)}"></span><span>
+        <div class="t">${esc(s.text)}</div><div class="m">${esc(p.name)} · <span class="c-${heat(d)}">${coldWord(d)}</span></div></span></button>`;
+    }).join("") + `</div>`;
+    const total = S.projects.filter(p => !p.archived).reduce((n, p) => n + openSteps(p).length, 0);
+    if (total > list.length) h += `<button class="shuffle" id="shuffle">${ic.shuffle}Other picks</button>`;
+  }
+  h += `<div class="label"><span class="grow">Projects</span><span>${live.length || ""}</span></div>`;
+  h += sorted.map(projRow).join("");
+  h += `<div class="add"><button class="primary" id="newProj">${ic.plus}New project</button></div>`;
+  if (archived.length) {
+    h += `<button class="toggle" id="showArch">${showDone.arch ? "Hide" : "Show"} archived (${archived.length})</button>`;
+    if (showDone.arch) h += archived.map(projRow).join("");
+  }
+  app.innerHTML = h;
+  app.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { const [pid, sid] = b.dataset.pick.split("|"); pickSheet(pid, sid); });
+  app.querySelectorAll("[data-proj]").forEach(b => b.onclick = () => go({ name: "project", id: b.dataset.proj }));
+  on("shuffle", () => { S.shuffle++; save(); render(); });
+  on("newProj", newProjectSheet);
+  on("menu", menuSheet);
+  on("showArch", () => { showDone.arch = !showDone.arch; render(); });
+}
+
+function projRow(p) {
+  const d = daysSince(p.touched), open = openSteps(p).length, all = p.steps.length;
+  const steps = all ? `${all - open} of ${all} steps done` : "No steps yet";
+  return `<button class="proj" data-proj="${p.id}"><span class="bar h-${p.archived ? "cold" : heat(d)}"></span>
+    <span class="grow"><div class="n">${esc(p.name)}${p.kind && p.kind !== "Other" ? `<span class="kind">${esc(p.kind)}</span>` : ""}</div>
+    <div class="m">${steps} · <span class="c-${heat(d)}">${d === 0 ? "touched today" : "touched " + ago(d)}</span></div></span>
+    <span class="chev">${ic.chev}</span></button>`;
+}
+
+function renderProject(p) {
+  const d = daysSince(p.touched);
+  const open = p.steps.filter(s => !s.done), done = p.steps.filter(s => s.done);
+  let h = `<button class="back" id="back">${ic.back}Projects</button>
+    <div class="ptitle" id="ptitle">${esc(p.name)}</div>
+    <div class="pmeta"><span class="coal h-${heat(d)}" style="margin:0"></span><span class="c-${heat(d)}">${d === 0 ? "Touched today" : "Touched " + ago(d)}</span>
+    ${p.kind ? `<span class="kind" style="margin:0">${esc(p.kind)}</span>` : ""}</div>`;
+  h += `<div class="steps">`;
+  h += open.map((s, i) => stepRow(s, i === 0)).join("");
+  if (!open.length) h += `<div class="step"><div class="tx" style="padding:12px 10px;color:var(--smoke)">${done.length ? "All steps done. Add what comes next." : "Add the first step below."}</div></div>`;
+  h += `<form class="addrow" id="addForm"><input id="addInput" placeholder="Add a step" enterkeyhint="done" autocomplete="off"><button type="submit">Add</button></form></div>`;
+  if (done.length) {
+    h += `<button class="toggle" id="showDone">${showDone[p.id] ? "Hide" : "Show"} done (${done.length})</button>`;
+    if (showDone[p.id]) h += `<div class="steps" style="margin-top:0">${done.map(s => stepRow(s, false)).join("")}</div>`;
+  }
+  h += `<div class="label">Project</div><div class="stack" style="display:flex;flex-direction:column;gap:10px">
+    <button class="ghost" id="rename">Rename or change type</button>
+    <button class="ghost" id="archive">${p.archived ? "Bring back from archive" : "Archive project"}</button>
+    <button class="ghost danger" id="delProj">Delete project</button></div>`;
+  app.innerHTML = h;
+  on("back", () => go({ name: "home" }));
+  on("ptitle", () => renameSheet(p));
+  on("rename", () => renameSheet(p));
+  on("showDone", () => { showDone[p.id] = !showDone[p.id]; render(); });
+  on("archive", () => { p.archived = !p.archived; save(); toast(p.archived ? "Archived" : "Back in your projects"); render(); });
+  on("delProj", () => confirmSheet("Delete " + p.name + "?", "Its steps go with it.", "Delete project", () => {
+    const snap = JSON.stringify(S); S.projects = S.projects.filter(x => x !== p); save(); go({ name: "home" });
+    toast("Project deleted", () => { S = JSON.parse(snap); save(); render(); });
+  }));
+  document.getElementById("addForm").onsubmit = e => {
+    e.preventDefault();
+    const inp = document.getElementById("addInput"), t = inp.value.trim();
+    if (!t) return;
+    p.steps.push({ id: uid(), text: t, done: false }); touch(p); save(); render();
+    document.getElementById("addInput").focus();
+  };
+  app.querySelectorAll("[data-check]").forEach(b => b.onclick = () => toggleStep(p, b.dataset.check));
+  app.querySelectorAll("[data-more]").forEach(b => b.onclick = () => stepSheet(p, b.dataset.more));
+}
+
+function stepRow(s, isNext) {
+  return `<div class="step${s.done ? " done" : ""}"><button class="check" data-check="${s.id}" aria-label="${s.done ? "Mark not done" : "Mark done"}"><span>${s.done ? ic.check : ""}</span></button>
+    <div class="tx">${isNext ? '<span class="next">Next</span>' : ""}${esc(s.text)}${s.from ? `<small>Part of: ${esc(s.from)}</small>` : ""}</div>
+    ${s.done ? "" : `<button class="more" data-more="${s.id}" aria-label="Step options">${ic.dots}</button>`}</div>`;
+}
+
+function toggleStep(p, sid) {
+  const s = p.steps.find(x => x.id === sid); if (!s) return;
+  const before = { done: s.done, doneAt: s.doneAt, touched: p.touched };
+  s.done = !s.done; s.doneAt = s.done ? Date.now() : undefined; touch(p); save(); render();
+  if (s.done) toast("Done. Nice work.", () => { Object.assign(s, { done: before.done, doneAt: before.doneAt }); p.touched = before.touched; save(); render(); });
+}
+
+function go(v) { view = v; render(); window.scrollTo(0, 0); }
+function on(id, fn) { const el = document.getElementById(id); if (el) el.onclick = fn; }
+
+// ---------- sheets ----------
+const sheet = document.getElementById("sheet"), scrim = document.getElementById("scrim");
+function openSheet(html, wire) {
+  sheet.innerHTML = `<div class="grab"></div>` + html;
+  sheet.classList.add("on"); scrim.classList.add("on");
+  wire && wire(id => document.getElementById(id));
+}
+function closeSheet() { sheet.classList.remove("on"); scrim.classList.remove("on"); }
+scrim.onclick = closeSheet;
+
+function pickSheet(pid, sid) {
+  const p = proj(pid), s = p && p.steps.find(x => x.id === sid); if (!s) return;
+  openSheet(`<div class="quote">${esc(s.text)}</div><p>${esc(p.name)}</p><div class="stack">
+    <button class="primary" id="pDone">${ic.check}Mark it done</button>
+    <button class="ghost" id="pBreak">Break it down</button>
+    <button class="ghost" id="pOpen">Open project</button>
+    <button class="ghost" id="pCancel">Not now</button></div>`, $ => {
+    $("pDone").onclick = () => { closeSheet(); toggleStep(p, s.id); };
+    $("pBreak").onclick = () => breakSheet(p, s);
+    $("pOpen").onclick = () => { closeSheet(); go({ name: "project", id: p.id }); };
+    $("pCancel").onclick = closeSheet;
+  });
+}
+
+function stepSheet(p, sid) {
+  const s = p.steps.find(x => x.id === sid); if (!s) return;
+  const open = openSteps(p), i = open.indexOf(s);
+  openSheet(`<div class="quote">${esc(s.text)}</div><div class="stack">
+    <button class="primary" id="sBreak">Break it down</button>
+    <button class="ghost" id="sEdit">Edit</button>
+    <button class="ghost${i <= 0 ? " hidden" : ""}" id="sUp">Move up</button>
+    <button class="ghost${i >= open.length - 1 ? " hidden" : ""}" id="sDown">Move down</button>
+    <button class="ghost danger" id="sDel">Delete step</button></div>`, $ => {
+    $("sBreak").onclick = () => breakSheet(p, s);
+    $("sEdit").onclick = () => editSheet(p, s);
+    $("sUp").onclick = () => { moveStep(p, s, -1); closeSheet(); };
+    $("sDown").onclick = () => { moveStep(p, s, 1); closeSheet(); };
+    $("sDel").onclick = () => {
+      const snap = JSON.stringify(p.steps); p.steps = p.steps.filter(x => x !== s); save(); closeSheet(); render();
+      toast("Step deleted", () => { p.steps = JSON.parse(snap); save(); render(); });
+    };
+  });
+}
+
+function moveStep(p, s, dir) {
+  const open = openSteps(p), i = open.indexOf(s), other = open[i + dir]; if (!other) return;
+  const a = p.steps.indexOf(s), b = p.steps.indexOf(other);
+  p.steps[a] = other; p.steps[b] = s; save(); render();
+}
+
+function editSheet(p, s) {
+  openSheet(`<h2>Edit step</h2><textarea id="eText" style="min-height:90px">${esc(s.text)}</textarea>
+    <div class="stack" style="margin-top:12px"><button class="primary" id="eSave">Save</button><button class="ghost" id="eCancel">Cancel</button></div>`, $ => {
+    $("eSave").onclick = () => { const t = $("eText").value.trim(); if (t) { s.text = t; touch(p); save(); } closeSheet(); render(); };
+    $("eCancel").onclick = closeSheet;
+  });
+}
+
+function parseSteps(txt) {
+  return txt.split(/\r?\n/).map(l => l.replace(/^\s*(?:[-*•–]|\d+[.)]|step\s*\d+[:.)-]?)\s*/i, "").replace(/\*\*/g, "").trim())
+    .filter(l => l && !/^(here are|here's|sure|steps?:)/i.test(l)).slice(0, 12);
+}
+
+function breakPrompt(p, s) {
+  return `Break this step into 3 to 6 smaller steps that I can each finish in one short sitting. ` +
+    `It's for my project "${p.name}"${p.kind && p.kind !== "Other" ? ` (${p.kind.toLowerCase()})` : ""}. ` +
+    `Start each one with a verb. Reply with only a numbered list, nothing else.\n\nStep: ${s.text}`;
+}
+
+function breakSheet(p, s) {
+  const prompt = breakPrompt(p, s);
+  openSheet(`<h2>Break it down</h2><div class="quote">${esc(s.text)}</div>
+    <div class="stack"><button class="primary" id="bAsk">Ask Claude</button></div>
+    <p style="margin:8px 2px 0;font-size:13px">Copies a ready question and opens Claude. Copy its list and paste it below.</p>
+    <label class="field" for="bText">Smaller steps, one per line</label>
+    <textarea id="bText" placeholder="Paste Claude's list, or type your own"></textarea>
+    <ol class="numbered" id="bPrev"></ol>
+    <div class="stack" style="margin-top:14px"><button class="primary" id="bUse" disabled>Use these steps</button><button class="ghost" id="bCancel">Cancel</button></div>`, $ => {
+    const upd = () => { const l = parseSteps($("bText").value); $("bPrev").innerHTML = l.map(x => `<li>${esc(x)}</li>`).join(""); $("bUse").disabled = l.length < 1; $("bUse").textContent = l.length ? `Use these ${l.length} steps` : "Use these steps"; };
+    $("bText").oninput = upd;
+    $("bAsk").onclick = async () => {
+      try { await navigator.clipboard.writeText(prompt); } catch (e) {}
+      window.open("https://claude.ai/new?q=" + encodeURIComponent(prompt), "_blank");
+      toast("Question copied. Paste it in Claude if it isn't there.");
+    };
+    $("bUse").onclick = () => {
+      const l = parseSteps($("bText").value); if (!l.length) return;
+      const snap = JSON.stringify(p.steps), at = p.steps.indexOf(s);
+      const parts = l.map(t => ({ id: uid(), text: t, done: false, from: s.from || s.text }));
+      p.steps.splice(at, 1, ...parts); touch(p); save(); closeSheet(); render();
+      toast(`Split into ${parts.length} steps`, () => { p.steps = JSON.parse(snap); save(); render(); });
+    };
+    $("bCancel").onclick = closeSheet;
+  });
+}
+
+function kindChips(sel) { return `<div class="chips" id="kinds">${KINDS.map(k => `<button type="button" class="chip${k === sel ? " on" : ""}" data-kind="${k}">${k}</button>`).join("")}</div>`; }
+function wireKinds($, get, set) { $("kinds").querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { set(b.dataset.kind); $("kinds").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b)); }); }
+
+function newProjectSheet() {
+  let kind = "Other";
+  openSheet(`<h2>New project</h2><label class="field" for="nName">Name</label><input id="nName" placeholder="Shop cabinets" autocomplete="off">
+    <label class="field">Type</label>${kindChips(kind)}
+    <label class="field" for="nSteps">Steps, one per line (you can add more later)</label><textarea id="nSteps" placeholder="Cut the side panels&#10;Drill the shelf pin holes"></textarea>
+    <div class="stack" style="margin-top:14px"><button class="primary" id="nMake">Add project</button><button class="ghost" id="nCancel">Cancel</button></div>`, $ => {
+    wireKinds($, () => kind, k => kind = k);
+    $("nMake").onclick = () => {
+      const name = $("nName").value.trim(); if (!name) { $("nName").focus(); return; }
+      const steps = $("nSteps").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(t => ({ id: uid(), text: t, done: false }));
+      const p = { id: uid(), name, kind, created: Date.now(), touched: Date.now(), steps, archived: false };
+      S.projects.push(p); save(); closeSheet(); go({ name: "project", id: p.id });
+    };
+    $("nCancel").onclick = closeSheet;
+    setTimeout(() => $("nName").focus(), 250);
+  });
+}
+
+function renameSheet(p) {
+  let kind = p.kind || "Other";
+  openSheet(`<h2>Project</h2><label class="field" for="rName">Name</label><input id="rName" value="${esc(p.name)}" autocomplete="off">
+    <label class="field">Type</label>${kindChips(kind)}
+    <div class="stack" style="margin-top:14px"><button class="primary" id="rSave">Save</button><button class="ghost" id="rCancel">Cancel</button></div>`, $ => {
+    wireKinds($, () => kind, k => kind = k);
+    $("rSave").onclick = () => { const n = $("rName").value.trim(); if (n) p.name = n; p.kind = kind; save(); closeSheet(); render(); };
+    $("rCancel").onclick = closeSheet;
+  });
+}
+
+function confirmSheet(title, body, yes, fn) {
+  openSheet(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="stack"><button class="primary" id="cYes" style="background:#ff8a7a">${esc(yes)}</button><button class="ghost" id="cNo">Cancel</button></div>`, $ => {
+    $("cYes").onclick = () => { closeSheet(); fn(); };
+    $("cNo").onclick = closeSheet;
+  });
+}
+
+// ---------- widget + backup ----------
+function widgetData() {
+  const projects = S.projects.filter(p => !p.archived && openSteps(p).length).slice(0, 40).map(p => ({
+    n: p.name.slice(0, 40), k: p.kind || "Other", t: dayKey(p.touched),
+    s: openSteps(p).slice(0, 3).map(x => x.text.slice(0, 90)), o: openSteps(p).length,
+  }));
+  return { at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), projects };
+}
+function widgetText() { return "Update my Stoke widget with this:\n" + JSON.stringify(widgetData()); }
+
+function menuSheet() {
+  openSheet(`<h2>Stoke</h2><div class="stack">
+    <button class="primary" id="mWidget">Send to widget</button>
+    <button class="ghost" id="mBackup">Back up</button>
+    <button class="ghost" id="mRestore">Restore a backup</button>
+    <button class="ghost" id="mClose">Close</button></div>
+    <p style="margin:14px 2px 0;font-size:13px">Your projects live on this phone only. Back up now and then.</p>`, $ => {
+    $("mWidget").onclick = () => shareSheet("Send to widget", "Share this to Claude Duet, or copy it and paste it there. Claude updates your widget with it.", widgetText());
+    $("mBackup").onclick = () => shareSheet("Back up", "Share or copy this, and keep it somewhere safe, like a note or your Drive.", JSON.stringify({ app: "stoke", v: 1, saved: new Date().toISOString(), projects: S.projects }));
+    $("mRestore").onclick = restoreSheet;
+    $("mClose").onclick = closeSheet;
+  });
+}
+
+function shareSheet(title, body, text) {
+  openSheet(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="stack">
+    ${navigator.share ? `<button class="primary" id="shShare">Share</button>` : ""}
+    <button class="${navigator.share ? "ghost" : "primary"}" id="shCopy">Copy</button>
+    <button class="ghost" id="shClose">Close</button></div>`, $ => {
+    if ($("shShare")) $("shShare").onclick = () => navigator.share({ text }).catch(() => {});
+    $("shCopy").onclick = async () => { try { await navigator.clipboard.writeText(text); toast("Copied"); } catch (e) { toast("Copy didn't work here"); } };
+    $("shClose").onclick = closeSheet;
+  });
+}
+
+function restoreSheet() {
+  openSheet(`<h2>Restore a backup</h2><p>Paste a Stoke backup. It replaces what's on this phone now.</p>
+    <textarea id="rsText" placeholder="Paste the backup here"></textarea>
+    <div class="stack" style="margin-top:12px"><button class="primary" id="rsGo">Restore</button><button class="ghost" id="rsCancel">Cancel</button></div>`, $ => {
+    $("rsGo").onclick = () => {
+      let d; try { d = JSON.parse($("rsText").value.trim()); } catch (e) {}
+      if (!d || d.app !== "stoke" || !Array.isArray(d.projects)) { toast("That isn't a Stoke backup"); return; }
+      const snap = JSON.stringify(S);
+      S.projects = d.projects.filter(p => p && p.id && p.name && Array.isArray(p.steps)); save(); closeSheet(); go({ name: "home" });
+      toast(`Restored ${S.projects.length} projects`, () => { S = JSON.parse(snap); save(); render(); });
+    };
+    $("rsCancel").onclick = closeSheet;
+  });
+}
+
+// ---------- toast ----------
+let toastTimer, undoFn;
+function toast(msg, undo) {
+  const t = document.getElementById("toast");
+  document.getElementById("toastText").textContent = msg;
+  undoFn = undo || null;
+  document.getElementById("toastUndo").classList.toggle("hidden", !undo);
+  t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), undo ? 5000 : 2600);
+}
+document.getElementById("toastUndo").onclick = () => { document.getElementById("toast").classList.remove("on"); if (undoFn) { const f = undoFn; undoFn = null; f(); } };
+
+document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
