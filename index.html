@@ -88,8 +88,8 @@ textarea{resize:vertical;min-height:120px}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}
 .scrim.on{display:block}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--ash);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:10px 16px calc(var(--safe-b) + 18px);transform:translateY(105%);transition:transform .22s ease;max-height:88vh;overflow:auto}
-.sheet.on{transform:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--ash);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:10px 16px calc(var(--safe-b) + 18px);transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;max-height:88vh;overflow:auto}
+.sheet.on{transform:none;visibility:visible;transition:transform .22s ease}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 .sheet h2{font-size:19px;margin:4px 0 6px}
 .sheet p{color:var(--smoke);margin:0 0 14px;font-size:15px}
@@ -101,8 +101,8 @@ textarea{resize:vertical;min-height:120px}
 .field{display:block;color:var(--smoke);font-size:14px;margin:12px 2px 6px}
 .numbered{margin:8px 0 0;padding-left:22px;color:var(--bone)}
 .numbered li{margin:4px 0}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 18px);z-index:30;background:var(--bone);color:var(--coal);border-radius:14px;padding:0 6px 0 16px;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:600;transform:translateY(150%);transition:transform .2s ease}
-.toast.on{transform:none}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 18px);z-index:30;background:var(--bone);color:var(--coal);border-radius:14px;padding:0 6px 0 16px;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:600;transform:translateY(calc(100% + var(--safe-b) + 40px));opacity:0;visibility:hidden;pointer-events:none;transition:transform .2s ease,opacity .2s ease,visibility 0s linear .2s}
+.toast.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .2s ease,opacity .2s ease}
 .toast span{flex:1}
 .toast button{height:44px;padding:0 14px;color:#b2400e;font-weight:800}
 .hidden{display:none!important}
@@ -411,7 +411,7 @@ function newProjectSheet() {
       S.projects.push(p); save(); closeSheet(); go({ name: "project", id: p.id });
     };
     $("nCancel").onclick = closeSheet;
-    setTimeout(() => $("nName").focus(), 250);
+    setTimeout(() => { const el = $("nName"); if (el) el.focus(); }, 250);
   });
 }
 
