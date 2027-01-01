@@ -1,4 +1,4 @@
-const CACHE = "stoke-2026-12-31-1";
+const CACHE = "stoke-2027-01-01-1";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "icon-180.png", "icon-512.png", "manifest.webmanifest"])));
   self.skipWaiting();
